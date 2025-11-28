@@ -1,45 +1,49 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+// App.tsx
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import HomeScreen from './src/screens/HomeScreen';
+import FlashcardScreen from './src/screens/FlashcardScreen';
+import RandomFlashcardScreen from './src/screens/RandomFlashcardScreen';
+import { Category } from './src/types';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+type Screen = 'home' | 'flashcard' | 'random';
+
+function App(): React.JSX.Element {
+  const [currentScreen, setCurrentScreen] = useState<Screen>('home');
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null
+  );
+
+  const handleSelectCategory = (category: Category) => {
+    setSelectedCategory(category);
+    setCurrentScreen('flashcard');
+  };
+
+  const handleRandomMode = () => {
+    setCurrentScreen('random');
+  };
+
+  const handleBack = () => {
+    setCurrentScreen('home');
+    setSelectedCategory(null);
+  };
+
+  if (currentScreen === 'flashcard' && selectedCategory) {
+    return (
+      <FlashcardScreen category={selectedCategory} onBack={handleBack} />
+    );
+  }
+
+  if (currentScreen === 'random') {
+    return <RandomFlashcardScreen onBack={handleBack} />;
+  }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <HomeScreen
+      onSelectCategory={handleSelectCategory}
+      onRandomMode={handleRandomMode}
+    />
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
